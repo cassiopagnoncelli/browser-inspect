@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Logs</title>
+  <link rel="stylesheet" href="/logs.css" />
+</head>
+<body>
+  <main>
+    <div class="page-header">
+      <h1>Logs</h1>
+      <div class="actions">
+        <a class="action-button" href="/logs/download.json">Download JSON</a>
+        <form class="clear-form" id="clear-logs-form" method="POST" action="/logs/clear">
+          <button type="submit" class="action-button">Clear</button>
+        </form>
+      </div>
+    </div>
+    {{feedback}}
+    {{logsSection}}
+  </main>
+  <script src="/logs.js"></script>
+</body>
+</html>

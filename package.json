@@ -1,0 +1,15 @@
+{
+  "name": "customer-info-server",
+  "version": "1.0.0",
+  "description": "Node app that exposes everything possible about the incoming request at /",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "start:dev": "NODE_ENV=development node server.js",
+    "start:test": "NODE_ENV=test node server.js",
+    "start:prod": "NODE_ENV=production node server.js"
+  },
+  "dependencies": {},
+  "license": "MIT"
+}
