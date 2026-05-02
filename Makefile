@@ -8,7 +8,7 @@ DB_VOLUME ?= browser-inspect-data
 DB_DIR ?= /app/data
 SQLITE_DB_PATH ?= $(DB_DIR)/sqlite-$(NODE_ENV).sqlite3
 
-.PHONY: help build run stop rm clear logs shell status restart
+.PHONY: help build run stop rm clear logs shell status restart dev
 
 help:
 	@echo "Docker orchestration targets:"
@@ -21,6 +21,9 @@ help:
 	@echo "  make shell      Open shell inside running container"
 	@echo "  make status     Show container status"
 	@echo "  make restart    Restart container"
+	@echo ""
+	@echo "Local development:"
+	@echo "  make dev        Run server locally in development mode (npm run start:dev)"
 	@echo ""
 	@echo "Overridable vars:"
 	@echo "  IMAGE, CONTAINER, HOST_PORT, CONTAINER_PORT, NODE_ENV, DB_VOLUME"
@@ -60,3 +63,6 @@ status:
 	$(DOCKER) ps -a --filter name=^/$(CONTAINER)$$
 
 restart: stop run
+
+dev:
+	npm run start:dev
