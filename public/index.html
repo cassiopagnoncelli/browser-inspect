@@ -275,12 +275,13 @@
 
     async function getAudioFingerprint() {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        const ctx = new OfflineCtx(1, 44100, 44100);
         const oscillator = ctx.createOscillator(); oscillator.type = "triangle"; oscillator.frequency.setValueAtTime(10000, ctx.currentTime);
         const compressor = ctx.createDynamicsCompressor(); compressor.threshold.setValueAtTime(-50, ctx.currentTime); compressor.knee.setValueAtTime(40, ctx.currentTime);
         compressor.ratio.setValueAtTime(12, ctx.currentTime); compressor.attack.setValueAtTime(0, ctx.currentTime); compressor.release.setValueAtTime(0.25, ctx.currentTime);
         const analyser = ctx.createAnalyser(); oscillator.connect(compressor); compressor.connect(analyser); analyser.connect(ctx.destination);
-        oscillator.start(0); ctx.startRendering();
+        oscillator.start(0);
         const audioBuffer = await ctx.startRendering(); oscillator.disconnect(); compressor.disconnect(); analyser.disconnect();
         const channelData = audioBuffer.getChannelData(0); const dataString = Array.from(channelData.slice(4500, 5000)).join(",");
         return { hash: await hashString(dataString), sampleRate: audioBuffer.sampleRate, length: audioBuffer.length, numberOfChannels: audioBuffer.numberOfChannels };
@@ -289,12 +290,13 @@
 
     async function getAudioFingerprintB() {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 44100 });
+        const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        const ctx = new OfflineCtx(1, 44100, 44100);
         const osc1 = ctx.createOscillator(); osc1.type = "sine"; osc1.frequency.value = 3000;
         const osc2 = ctx.createOscillator(); osc2.type = "square"; osc2.frequency.value = 1000;
         const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -40; comp.knee.value = 30; comp.ratio.value = 20; comp.attack.value = 0.01; comp.release.value = 0.1;
         osc1.connect(comp); osc2.connect(comp); comp.connect(ctx.destination); osc1.start(); osc2.start();
-        const buf = await ctx.startRendering(); osc1.stop(); osc2.stop(); osc1.disconnect(); osc2.disconnect(); comp.disconnect();
+        const buf = await ctx.startRendering(); osc1.disconnect(); osc2.disconnect(); comp.disconnect();
         const dat = buf.getChannelData(0); return { hash: await hashString(Array.from(dat.slice(100, 200)).join(",")), sampleRate: buf.sampleRate };
       } catch (error) { return { error: error.message }; }
     }
