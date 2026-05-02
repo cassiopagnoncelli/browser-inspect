@@ -43,10 +43,13 @@ const ACCEPT_CH = [
 ].join(", ");
 
 const PUBLIC_DIR = path.join(__dirname, "..", "public");
-const INDEX_FILE = path.join(PUBLIC_DIR, "index.html");
+const INDEX_TEMPLATE_FILE = path.join(__dirname, "templates", "index.html");
+const INSPECT_JS_FILE = path.join(PUBLIC_DIR, "inspect.js");
 const LOGS_TEMPLATE_FILE = path.join(__dirname, "templates", "logs.html");
 const LOGS_CSS_FILE = path.join(PUBLIC_DIR, "logs.css");
 const LOGS_JS_FILE = path.join(PUBLIC_DIR, "logs.js");
+
+const CAPTURE_SCRIPT_TAG = '<script src="/inspect.js"></script>';
 const sqliteState = {
   enabled: true,
   connected: false,
@@ -188,16 +191,17 @@ function wantsHtml(req, url) {
 }
 
 function serveIndex(res) {
-  fs.readFile(INDEX_FILE, (err, data) => {
+  fs.readFile(INDEX_TEMPLATE_FILE, "utf8", (err, template) => {
     if (err) {
       res.statusCode = 500;
       res.setHeader("content-type", "text/plain; charset=utf-8");
-      res.end("Failed to load index.html");
+      res.end("Failed to load index template");
       return;
     }
+    const html = template.replace("{{captureScript}}", CAPTURE_SCRIPT_TAG);
     res.statusCode = 200;
     res.setHeader("content-type", "text/html; charset=utf-8");
-    res.end(data);
+    res.end(html);
   });
 }
 
@@ -668,6 +672,11 @@ function requestHandler(req, res) {
 
   if (pathname === "/logs.js" && req.method === "GET") {
     servePublicFile(res, LOGS_JS_FILE, "application/javascript; charset=utf-8");
+    return;
+  }
+
+  if (pathname === "/inspect.js" && req.method === "GET") {
+    servePublicFile(res, INSPECT_JS_FILE, "application/javascript; charset=utf-8");
     return;
   }
 
